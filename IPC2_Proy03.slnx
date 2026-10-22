@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Programa1.Web/Programa1.Web.csproj" />
+  <Project Path="Proyecto3.Comun/Proyecto3.Comun.csproj" />
+  <Project Path="Servicio2.Api/Servicio2.Api.csproj" />
+</Solution>

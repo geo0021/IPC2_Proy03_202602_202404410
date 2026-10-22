@@ -1,0 +1,5 @@
+bin/
+obj/
+.vs/
+*.user
+Servicio2.Api/Data/
