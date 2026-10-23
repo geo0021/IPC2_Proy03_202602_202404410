@@ -1,10 +1,15 @@
 ﻿@page
-@model IndexModel
-@{
-    ViewData["Title"] = "Home page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@{ ViewData["Title"] = "Inicio"; }
+<h1>Simulador de la SAT</h1>
+<p class="lead">Programa 1 (frontend) para probar el Servicio 2 (API de autorización de DTE).</p>
+<div class="row g-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <h5>Enviar mensaje</h5><p>Carga archivos JSON para actualizar el RTU o solicitar autorizaciones.</p>
+        <a class="btn btn-primary" asp-page="/Enviar">Ir</a></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <h5>Peticiones</h5><p>Consultas, resúmenes de IVA, resumen por rango, gráficas y reportes PDF.</p>
+        <a class="btn btn-primary" asp-page="/Peticiones/Consulta">Ir</a></div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <h5>Inicializar</h5><p>Borra todos los datos del servicio y vuelve al estado inicial.</p>
+        <a class="btn btn-outline-danger" asp-page="/Inicializar">Ir</a></div></div></div>
 </div>

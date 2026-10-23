@@ -1,0 +1,12 @@
+@page
+@model Programa1.Web.Pages.InicializarModel
+@{ ViewData["Title"] = "Inicializar"; }
+<h2>Inicializar sistema</h2>
+<p>Esta acción elimina el RTU y todas las facturas almacenadas en el servicio.</p>
+<form method="post" onsubmit="return confirm('¿Seguro que deseas borrar todos los datos?');">
+    <button class="btn btn-danger">Inicializar</button>
+</form>
+@if (!string.IsNullOrEmpty(Model.Mensaje))
+{
+    <div class="alert @(Model.Ok ? "alert-success" : "alert-danger") mt-3">@Model.Mensaje</div>
+}

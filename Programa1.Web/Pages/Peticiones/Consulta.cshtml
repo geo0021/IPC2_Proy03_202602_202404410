@@ -1,0 +1,51 @@
+@page
+@model Programa1.Web.Pages.Peticiones.ConsultaModel
+@{ ViewData["Title"] = "Consultar contribuyente"; }
+<h2>Consultar contribuyente</h2>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label class="form-label">NIT</label>
+        <input name="Nit" value="@Model.Nit" class="form-control" required /></div>
+    <div class="col-md-2"><label class="form-label">Facturas</label>
+        <select name="Tipo" class="form-select">
+            <option value="emitidas" selected="@(Model.Tipo == "emitidas")">Emitidas</option>
+            <option value="recibidas" selected="@(Model.Tipo == "recibidas")">Recibidas</option>
+        </select></div>
+    <div class="col-md-2"><label class="form-label">Desde</label>
+        <input type="date" name="Desde" value="@Model.Desde" class="form-control" required /></div>
+    <div class="col-md-2"><label class="form-label">Hasta</label>
+        <input type="date" name="Hasta" value="@Model.Hasta" class="form-control" required /></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary">Consultar</button></div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+
+@if (Model.Resultado != null)
+{
+    var r = Model.Resultado;
+    <div class="d-flex justify-content-between align-items-center">
+        <h5>@r.Nit - @r.Nombre (facturas @r.Tipo)</h5>
+        <a class="btn btn-outline-secondary btn-sm" asp-page-handler="pdf"
+           asp-route-Nit="@Model.Nit" asp-route-Tipo="@Model.Tipo" asp-route-Desde="@Model.Desde" asp-route-Hasta="@Model.Hasta">Descargar PDF</a>
+    </div>
+    <table class="table table-striped table-sm">
+        <thead><tr><th>Fecha</th><th class="text-end">Facturas autorizadas</th><th class="text-end">Monto total</th></tr></thead>
+        <tbody>
+        @foreach (var f in r.Fechas)
+        {
+            <tr><td>@f.Fecha</td><td class="text-end">@f.Cantidad</td><td class="text-end">Q @f.Total.ToString("N2")</td></tr>
+        }
+        </tbody>
+        <tfoot><tr class="fw-bold"><td>Total del rango</td><td class="text-end">@r.TotalFacturas</td><td class="text-end">Q @r.TotalFacturado.ToString("N2")</td></tr></tfoot>
+    </table>
+
+    <h6 class="mt-4">Listado de facturas</h6>
+    <table class="table table-sm">
+        <thead><tr><th>Referencia</th><th>Fecha</th><th>Emisor</th><th>Receptor</th><th class="text-end">Total</th><th>Autorización</th></tr></thead>
+        <tbody>
+        @foreach (var f in r.Facturas)
+        {
+            <tr><td>@f.Referencia</td><td>@f.Fecha</td><td>@f.NitEmisor</td><td>@f.NitReceptor</td><td class="text-end">Q @f.Total.ToString("N2")</td><td>@f.CodigoAprobacion</td></tr>
+        }
+        </tbody>
+    </table>
+}

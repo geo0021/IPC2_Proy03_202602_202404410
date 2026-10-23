@@ -1,26 +1,23 @@
-var builder = WebApplication.CreateBuilder(args);
+using Programa1.Web.Services;
+using QuestPDF.Infrastructure;
 
-// Add services to the container.
+QuestPDF.Settings.License = LicenseType.Community;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls("http://localhost:5200");
+
 builder.Services.AddRazorPages();
 
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// Cliente HTTP tipado hacia el Servicio 2 (API)
+builder.Services.AddHttpClient<ApiClient>(c =>
 {
-    app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
+    c.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromMinutes(5);
+});
+builder.Services.AddSingleton<ReportePdfService>();
 
-app.UseHttpsRedirection();
-
+var app = builder.Build();
+app.UseStaticFiles();
 app.UseRouting();
-
-app.UseAuthorization();
-
-app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
-
+app.MapRazorPages();
 app.Run();

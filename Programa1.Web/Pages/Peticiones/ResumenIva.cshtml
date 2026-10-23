@@ -1,0 +1,30 @@
+@page
+@model Programa1.Web.Pages.Peticiones.ResumenIvaModel
+@{ ViewData["Title"] = "Resumen de IVA"; }
+<h2>Resumen de IVA por fecha y NIT</h2>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label class="form-label">Fecha</label>
+        <input type="date" name="Fecha" value="@Model.Fecha" class="form-control" required /></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary">Consultar</button></div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+
+@if (Model.Resultado != null)
+{
+    var r = Model.Resultado;
+    <div class="d-flex justify-content-between align-items-center">
+        <h5>Fecha: @r.Fecha</h5>
+        <a class="btn btn-outline-secondary btn-sm" asp-page-handler="pdf" asp-route-Fecha="@Model.Fecha">Descargar PDF</a>
+    </div>
+    <table class="table table-striped table-sm">
+        <thead><tr><th>NIT</th><th>Nombre</th><th class="text-end">IVA emitido</th><th class="text-end">IVA recibido</th></tr></thead>
+        <tbody>
+        @foreach (var i in r.Items)
+        {
+            <tr><td>@i.Nit</td><td>@i.Nombre</td><td class="text-end">Q @i.IvaEmitido.ToString("N2")</td><td class="text-end">Q @i.IvaRecibido.ToString("N2")</td></tr>
+        }
+        </tbody>
+        <tfoot><tr class="fw-bold"><td colspan="2">Totales</td><td class="text-end">Q @r.TotalEmitido.ToString("N2")</td><td class="text-end">Q @r.TotalRecibido.ToString("N2")</td></tr></tfoot>
+    </table>
+}

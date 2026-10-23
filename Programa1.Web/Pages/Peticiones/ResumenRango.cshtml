@@ -1,0 +1,38 @@
+@page
+@model Programa1.Web.Pages.Peticiones.ResumenRangoModel
+@{ ViewData["Title"] = "Resumen por rango"; }
+<h2>Resumen por rango de fechas</h2>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label class="form-label">Desde</label>
+        <input type="date" name="Desde" value="@Model.Desde" class="form-control" required /></div>
+    <div class="col-md-3"><label class="form-label">Hasta</label>
+        <input type="date" name="Hasta" value="@Model.Hasta" class="form-control" required /></div>
+    <div class="col-md-3"><label class="form-label">Valores</label>
+        <select name="Modo" class="form-select">
+            <option value="total" selected="@(Model.Modo == "total")">Totales (con IVA)</option>
+            <option value="sinIva" selected="@(Model.Modo == "sinIva")">Sin IVA</option>
+        </select></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary">Consultar</button></div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+
+@if (Model.Resultado != null)
+{
+    var r = Model.Resultado;
+    <div class="d-flex justify-content-between align-items-center">
+        <h5>@r.Desde a @r.Hasta (@(r.Modo == "sinIva" ? "sin IVA" : "totales"))</h5>
+        <a class="btn btn-outline-secondary btn-sm" asp-page-handler="pdf"
+           asp-route-Desde="@Model.Desde" asp-route-Hasta="@Model.Hasta" asp-route-Modo="@Model.Modo">Descargar PDF</a>
+    </div>
+    <table class="table table-striped table-sm">
+        <thead><tr><th>Fecha</th><th class="text-end">Valor autorizado</th></tr></thead>
+        <tbody>
+        @foreach (var i in r.Items)
+        {
+            <tr><td>@i.Fecha</td><td class="text-end">Q @i.Valor.ToString("N2")</td></tr>
+        }
+        </tbody>
+        <tfoot><tr class="fw-bold"><td>Suma del rango</td><td class="text-end">Q @r.Suma.ToString("N2")</td></tr></tfoot>
+    </table>
+}
