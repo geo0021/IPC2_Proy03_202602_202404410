@@ -1,0 +1,21 @@
+@page
+@{ ViewData["Title"] = "Documentación"; }
+<h2>Documentación del programa</h2>
+<p>La documentación completa (ensayo, diagrama de clases, diagramas de actividades y diagrama de despliegue) está en la carpeta <code>documentacion/</code> del repositorio.</p>
+
+<h5 class="mt-4">Arquitectura</h5>
+<p>El <b>Programa 1</b> (Razor Pages, puerto 5200) simula a la aplicación principal y se comunica por HTTP con el <b>Servicio 2</b> (API en .NET, puerto 5100), que procesa y almacena los datos en archivos JSON.</p>
+
+<h5 class="mt-4">Endpoints del Servicio 2</h5>
+<table class="table table-sm">
+    <thead><tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr></thead>
+    <tbody>
+        <tr><td>POST</td><td>/Procesar</td><td>Recibe el JSON de RTU o de autorizaciones y devuelve la respuesta del enunciado</td></tr>
+        <tr><td>POST</td><td>/Inicializar</td><td>Borra todos los datos</td></tr>
+        <tr><td>GET</td><td>/ConsultaDatos</td><td>Facturas emitidas/recibidas por NIT en un rango</td></tr>
+        <tr><td>GET</td><td>/ResumenIva</td><td>IVA emitido y recibido por NIT en una fecha</td></tr>
+        <tr><td>GET</td><td>/ResumenRango</td><td>Valor autorizado por fecha (total o sin IVA)</td></tr>
+        <tr><td>GET</td><td>/Estadisticas</td><td>Facturas recibidas y errores por fecha</td></tr>
+        <tr><td>GET</td><td>/Grafica</td><td>Datos listos para graficar</td></tr>
+    </tbody>
+</table>

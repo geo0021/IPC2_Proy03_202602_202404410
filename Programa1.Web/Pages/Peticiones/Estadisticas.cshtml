@@ -1,0 +1,43 @@
+@page
+@model Programa1.Web.Pages.Peticiones.EstadisticasModel
+@{ ViewData["Title"] = "Reporte de facturas y errores"; }
+<h2>Reporte de facturas recibidas y errores</h2>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label class="form-label">Desde</label>
+        <input type="date" name="Desde" value="@Model.Desde" class="form-control" required /></div>
+    <div class="col-md-3"><label class="form-label">Hasta</label>
+        <input type="date" name="Hasta" value="@Model.Hasta" class="form-control" required /></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary">Consultar</button></div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+
+@if (Model.Resultado != null)
+{
+    <div class="text-end mb-2">
+        <a class="btn btn-outline-secondary btn-sm" asp-page-handler="pdf" asp-route-Desde="@Model.Desde" asp-route-Hasta="@Model.Hasta">Descargar PDF</a>
+    </div>
+    @if (Model.Resultado.Count == 0) { <div class="alert alert-info">No hay facturas en el rango indicado.</div> }
+    @foreach (var e in Model.Resultado)
+    {
+        <div class="card mb-3">
+            <div class="card-header fw-bold">FECHA: @e.Fecha</div>
+            <div class="card-body">
+                <p class="mb-1">Cantidad total de facturas recibidas: <b>@e.TotalRecibidas</b></p>
+                <p class="mb-1">Listado de errores en facturas recibidas:</p>
+                <ul>
+                    <li>NIT emisor inválido: @e.NitEmisorInvalido</li>
+                    <li>NIT receptor inválido: @e.NitReceptorInvalido</li>
+                    <li>NIT emisor inexistente: @e.NitEmisorInexistente</li>
+                    <li>NIT receptor inexistente: @e.NitReceptorInexistente</li>
+                    <li>IVA mal calculado: @e.IvaMalCalculado</li>
+                    <li>TOTAL mal calculado: @e.TotalMalCalculado</li>
+                    <li>REFERENCIA duplicada: @e.ReferenciaDuplicada</li>
+                </ul>
+                <p class="mb-1">Cantidad de facturas sin errores: <b>@e.SinErrores</b></p>
+                <p class="mb-1">Cantidad de emisores de facturas: <b>@e.EmisoresDistintos</b></p>
+                <p class="mb-0">Cantidad de receptores de facturas: <b>@e.ReceptoresDistintos</b></p>
+            </div>
+        </div>
+    }
+}

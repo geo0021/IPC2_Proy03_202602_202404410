@@ -3,7 +3,8 @@ using Servicio2.Api.Services;
 
 namespace Servicio2.Api.Controllers;
 
-//Endpoints GET. Las fechas llegan en formato ISO: yyyy-MM-dd
+// Endpoints GET. Las fechas se aceptan como yyyy-MM-dd o dd/MM/yyyy
+// Si falta o es inválido un parámetro se responde 400 con un mensaje claro
 [ApiController]
 public class ConsultasController : ControllerBase
 {
@@ -11,45 +12,101 @@ public class ConsultasController : ControllerBase
 
     public ConsultasController(ConsultaService consultas) => _consultas = consultas;
 
-    [HttpGet("ConsultaDatos")]
-    public IActionResult ConsultaDatos([FromQuery] string nit, [FromQuery] DateTime desde,
-                                       [FromQuery] DateTime hasta, [FromQuery] string tipo = "emitidas")
+    //GET / - comprobación rápida de que el servicio está arriba
+    [HttpGet("/")]
+    public IActionResult Raiz() => Ok(new
     {
-        if (desde > hasta) return BadRequest(new { error = "El rango de fechas es inválido." });
-        return Ok(_consultas.ConsultarContribuyente(nit, tipo, desde, hasta));
+        servicio = "Servicio 2 - API de autorización de DTE (SAT)",
+        endpoints = new[]
+        {
+            "POST /Procesar", "POST /Inicializar", "GET /ConsultaDatos", "GET /ResumenIva",
+            "GET /ResumenRango", "GET /Estadisticas", "GET /Grafica"
+        }
+    });
+
+    [HttpGet("ConsultaDatos")]
+    public IActionResult ConsultaDatos([FromQuery] string? nit, [FromQuery] string? desde,
+                                       [FromQuery] string? hasta, [FromQuery] string tipo = "emitidas")
+    {
+        if (string.IsNullOrWhiteSpace(nit)) return BadRequest(new { error = "El parámetro 'nit' es obligatorio." });
+        if (!TryFecha(desde, "desde", out var d, out var errorDesde)) return errorDesde!;
+        if (!TryFecha(hasta, "hasta", out var h, out var errorHasta)) return errorHasta!;
+        if (d > h) return BadRequest(new { error = "El rango de fechas es inválido: 'desde' es mayor que 'hasta'." });
+
+        string tipoNormalizado;
+        if (tipo.StartsWith("emit", StringComparison.OrdinalIgnoreCase)) tipoNormalizado = "emitidas";
+        else if (tipo.StartsWith("recib", StringComparison.OrdinalIgnoreCase)) tipoNormalizado = "recibidas";
+        else return BadRequest(new { error = "El parámetro 'tipo' debe ser 'emitidas' o 'recibidas'." });
+
+        return Ok(_consultas.ConsultarContribuyente(nit, tipoNormalizado, d, h));
     }
 
     [HttpGet("ResumenIva")]
-    public IActionResult ResumenIva([FromQuery] DateTime fecha) => Ok(_consultas.ResumenIva(fecha));
+    public IActionResult ResumenIva([FromQuery] string? fecha)
+    {
+        if (!TryFecha(fecha, "fecha", out var f, out var error)) return error!;
+        return Ok(_consultas.ResumenIva(f));
+    }
 
     [HttpGet("ResumenRango")]
-    public IActionResult ResumenRango([FromQuery] DateTime desde, [FromQuery] DateTime hasta,
-                                      [FromQuery] string modo = "total")
+    public IActionResult ResumenRango([FromQuery] string? desde, [FromQuery] string? hasta, [FromQuery] string modo = "total")
     {
-        if (desde > hasta) return BadRequest(new { error = "El rango de fechas es inválido." });
-        return Ok(_consultas.ResumenRango(desde, hasta, modo));
+        if (!TryFecha(desde, "desde", out var d, out var errorDesde)) return errorDesde!;
+        if (!TryFecha(hasta, "hasta", out var h, out var errorHasta)) return errorHasta!;
+        if (d > h) return BadRequest(new { error = "El rango de fechas es inválido: 'desde' es mayor que 'hasta'." });
+        if (!TryModo(modo, out var modoNormalizado)) return ModoInvalido();
+        return Ok(_consultas.ResumenRango(d, h, modoNormalizado));
     }
 
     [HttpGet("Estadisticas")]
-    public IActionResult Estadisticas([FromQuery] DateTime desde, [FromQuery] DateTime hasta)
+    public IActionResult Estadisticas([FromQuery] string? desde, [FromQuery] string? hasta)
     {
-        if (desde > hasta) return BadRequest(new { error = "El rango de fechas es inválido." });
-        return Ok(_consultas.Estadisticas(desde, hasta));
+        if (!TryFecha(desde, "desde", out var d, out var errorDesde)) return errorDesde!;
+        if (!TryFecha(hasta, "hasta", out var h, out var errorHasta)) return errorHasta!;
+        if (d > h) return BadRequest(new { error = "El rango de fechas es inválido: 'desde' es mayor que 'hasta'." });
+        return Ok(_consultas.Estadisticas(d, h));
     }
 
     [HttpGet("Grafica")]
-    public IActionResult Grafica([FromQuery] string tipo, [FromQuery] DateTime? fecha,
-                                 [FromQuery] DateTime? desde, [FromQuery] DateTime? hasta,
-                                 [FromQuery] string modo = "total")
+    public IActionResult Grafica([FromQuery] string? tipo, [FromQuery] string? fecha, [FromQuery] string? desde,
+                                 [FromQuery] string? hasta, [FromQuery] string modo = "total")
     {
-        if (tipo.Equals("iva", StringComparison.OrdinalIgnoreCase))
+        if (!TryModo(modo, out var modoNormalizado)) return ModoInvalido();
+
+        if (string.Equals(tipo, "iva", StringComparison.OrdinalIgnoreCase))
         {
-            if (fecha == null) return BadRequest(new { error = "Para la gráfica de IVA se requiere 'fecha'." });
+            if (!TryFecha(fecha, "fecha", out var f, out var error)) return error!;
+            return Ok(_consultas.Grafica("iva", f, default, default, modoNormalizado));
         }
-        else if (desde == null || hasta == null || desde > hasta)
+
+        if (string.Equals(tipo, "rango", StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest(new { error = "Para la gráfica de rango se requiere 'desde' y 'hasta' válidos." });
+            if (!TryFecha(desde, "desde", out var d, out var errorDesde)) return errorDesde!;
+            if (!TryFecha(hasta, "hasta", out var h, out var errorHasta)) return errorHasta!;
+            if (d > h) return BadRequest(new { error = "El rango de fechas es inválido: 'desde' es mayor que 'hasta'." });
+            return Ok(_consultas.Grafica("rango", default, d, h, modoNormalizado));
         }
-        return Ok(_consultas.Grafica(tipo, fecha ?? default, desde ?? default, hasta ?? default, modo));
+
+        return BadRequest(new { error = "El parámetro 'tipo' debe ser 'iva' o 'rango'." });
     }
+
+    // auxiliares
+    private bool TryFecha(string? texto, string nombre, out DateTime fecha, out IActionResult? error)
+    {
+        if (FechaParser.TryParse(texto, out fecha)) { error = null; return true; }
+        error = BadRequest(new { error = $"El parámetro '{nombre}' es obligatorio y debe tener formato yyyy-MM-dd o dd/MM/yyyy." });
+        return false;
+    }
+
+    private static bool TryModo(string? modo, out string normalizado)
+    {
+        string m = (modo ?? "").Trim().Replace("_", "").ToLowerInvariant();
+        if (m == "total") { normalizado = "total"; return true; }
+        if (m == "siniva") { normalizado = "sinIva"; return true; }
+        normalizado = "";
+        return false;
+    }
+
+    private IActionResult ModoInvalido() =>
+        BadRequest(new { error = "El parámetro 'modo' debe ser 'total' o 'sinIva'." });
 }

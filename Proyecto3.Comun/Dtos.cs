@@ -21,6 +21,7 @@ public class ResultadoAutorizaciones
     [JsonPropertyName("cantidadAutorizacionesRechazadasPorNitEmisorInexistente")] public int CantidadRechazadasPorNitEmisorInexistente { get; set; }
     [JsonPropertyName("cantidadAutorizacionesRechazadasPorNitReceptorInexistente")] public int CantidadRechazadasPorNitReceptorInexistente { get; set; }
     [JsonPropertyName("detalleAprobaciones")] public List<DetalleAprobacion> DetalleAprobaciones { get; set; } = new();
+    [JsonIgnore] public int DescartadasPorFormato { get; set; }
 }
 
 public class RespuestaAutorizaciones
@@ -28,7 +29,7 @@ public class RespuestaAutorizaciones
     [JsonPropertyName("resultadoAutorizaciones")] public ResultadoAutorizaciones Resultado { get; set; } = new();
 }
 
-// ===== DTOs de consultas (los define el estudiante) =====
+// DTOs de consultas (los define el estudiante) 
 
 public class FacturaDto
 {

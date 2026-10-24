@@ -55,6 +55,8 @@
                         <div class="fs-2 fw-bold">@res.CantidadRechazadasPorNitEmisorInexistente</div><div>Rechazadas: NIT emisor inexistente</div></div></div>
                     <div class="col-md-4"><div class="border rounded p-3 text-center bg-danger-subtle">
                         <div class="fs-2 fw-bold">@res.CantidadRechazadasPorNitReceptorInexistente</div><div>Rechazadas: NIT receptor inexistente</div></div></div>
+                    <div class="col-md-3"><div class="border rounded p-3 text-center bg-secondary-subtle">
+                        <div class="fs-2 fw-bold">@r.Descartadas</div><div>Descartadas por formato</div></div></div>
                 </div>
 
                 if (res.CantidadAutorizacionesAprobadas == 0 && rechazadas > 0)

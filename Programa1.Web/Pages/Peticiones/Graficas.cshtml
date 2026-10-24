@@ -1,0 +1,52 @@
+@page
+@model Programa1.Web.Pages.Peticiones.GraficasModel
+@{ ViewData["Title"] = "Gráficas"; }
+<h2>Gráficas</h2>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label class="form-label">Gráfica</label>
+        <select name="Tipo" class="form-select">
+            <option value="iva" selected="@(Model.Tipo == "iva")">IVA por fecha y NIT</option>
+            <option value="rango" selected="@(Model.Tipo == "rango")">Resumen por rango de fechas</option>
+        </select></div>
+    <div class="col-md-2"><label class="form-label">Fecha (IVA)</label>
+        <input type="date" name="Fecha" value="@Model.Fecha" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Desde (rango)</label>
+        <input type="date" name="Desde" value="@Model.Desde" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Hasta (rango)</label>
+        <input type="date" name="Hasta" value="@Model.Hasta" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Valores (rango)</label>
+        <select name="Modo" class="form-select">
+            <option value="total" selected="@(Model.Modo == "total")">Totales</option>
+            <option value="sinIva" selected="@(Model.Modo == "sinIva")">Sin IVA</option>
+        </select></div>
+    <div class="col-md-1 d-flex align-items-end"><button class="btn btn-primary">Graficar</button></div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-danger">@Model.Error</div> }
+
+@if (Model.Grafica != null)
+{
+    <div class="text-end mb-2">
+        <a class="btn btn-outline-secondary btn-sm" asp-page-handler="pdf" asp-route-Tipo="@Model.Tipo"
+           asp-route-Fecha="@Model.Fecha" asp-route-Desde="@Model.Desde" asp-route-Hasta="@Model.Hasta" asp-route-Modo="@Model.Modo">Descargar PDF</a>
+    </div>
+    <canvas id="grafica" height="110"></canvas>
+}
+
+@section Scripts {
+    @if (Model.Grafica != null)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+        <script>
+            const datos = @Html.Raw(Model.GraficaJson);
+            new Chart(document.getElementById('grafica'), {
+                type: 'bar',
+                data: {
+                    labels: datos.etiquetas,
+                    datasets: datos.series.map(s => ({ label: s.nombre, data: s.datos }))
+                },
+                options: { responsive: true, plugins: { title: { display: true, text: datos.titulo } } }
+            });
+        </script>
+    }
+}

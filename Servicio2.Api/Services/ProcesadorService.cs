@@ -10,9 +10,16 @@ namespace Servicio2.Api.Services;
 //Recibe el JSON, detecta si es RTU o autorizaciones, lo procesa y lo almacena
 public class ProcesadorService
 {
-    // Extrae dd/mm/yyyy y (opcional) hh:mi de textos como "Guatemala, 15/01/2025 15:25 hrs."
+    // Extrae dd/mm/yyyy y hh:mi de textos como "Guatemala, 15/01/2025 15:25 hrs"
     private static readonly Regex RegexFecha =
-        new(@"(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?", RegexOptions.Compiled);
+        new(@"(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2})", RegexOptions.Compiled);
+
+    // Tolera comas finales y comentarios por si el JSON de prueba se escribió a mano
+    private static readonly JsonDocumentOptions OpcionesJson = new()
+    {
+        AllowTrailingCommas = true,
+        CommentHandling = JsonCommentHandling.Skip
+    };
 
     private readonly RtuRepositorio _rtu;
     private readonly FacturaRepositorio _facturas;
@@ -40,7 +47,7 @@ public class ProcesadorService
         lock (_candado)
         {
             JsonDocument doc;
-            try { doc = JsonDocument.Parse(json); }
+            try { doc = JsonDocument.Parse(json, OpcionesJson); }
             catch (JsonException) { throw new FormatException("El mensaje no es un JSON válido."); }
 
             using (doc)
@@ -64,13 +71,13 @@ public class ProcesadorService
     {
         lock (_candado)
         {
-            // Se trata a ambos repositorios por su interfaz
+            // Se trata a ambos repositorios por su interfaz (abstracción/polimorfismo)
             foreach (IRepositorio repo in new IRepositorio[] { _rtu, _facturas })
                 repo.Limpiar();
         }
     }
 
-    //  RTU
+    // RTU
     private RespuestaRtu ProcesarRtu(JsonElement raiz)
     {
         var resp = new RespuestaRtu();
@@ -100,7 +107,7 @@ public class ProcesadorService
             if (e.ValueKind != JsonValueKind.Object) continue;
 
             var fecha = ExtraerFecha(LeerTexto(e, "TIEMPO"));
-            if (fecha == null) continue;   // sin fecha utilizable no hay nada que reportar
+            if (fecha == null) { resultado.DescartadasPorFormato++; continue; }   // sin fecha utilizable no hay nada que reportar
 
             var f = new Factura
             {
@@ -153,8 +160,8 @@ public class ProcesadorService
             int dia = int.Parse(m.Groups[1].Value);
             int mes = int.Parse(m.Groups[2].Value);
             int anio = int.Parse(m.Groups[3].Value);
-            int hora = m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : 0;
-            int min = m.Groups[5].Success ? int.Parse(m.Groups[5].Value) : 0;
+            int hora = int.Parse(m.Groups[4].Value);
+            int min  = int.Parse(m.Groups[5].Value);
             return new DateTime(anio, mes, dia, hora, min, 0);
         }
         catch (ArgumentOutOfRangeException) { return null; }

@@ -1,0 +1,862 @@
+{
+  "info": {
+    "name": "IPC2 Proyecto 3 - API SAT (Servicio 2)",
+    "description": "Colección para probar todos los endpoints del Servicio 2. Inicia la API (dotnet run --project Servicio2.Api) y ejecuta la colección con Run collection: cada petición trae pruebas automáticas. La variable baseUrl es http://localhost:5100.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5100"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Flujo completo (archivos de Ejemplos)",
+      "item": [
+        {
+          "name": "1. Inicializar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Devuelve mensaje\", function () { pm.expect(j.mensaje).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Inicializar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Inicializar"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "2. Procesar RTU (Ejemplos/rtu.json)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"4 contribuyentes nuevos\", function () { pm.expect(j.CONTRIBUYENTES_NUEVOS).to.eql(4); });",
+                  "pm.test(\"0 actualizados\", function () { pm.expect(j.CONTRIBUYENTES_ACTUALIZADOS).to.eql(0); });",
+                  "pm.test(\"1 NIT inválido\", function () { pm.expect(j.NITS_INVALIDOS).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"NIT\": \"7378106\",\n    \"nombre\": \"Empresa ABC, S.A.\"\n  },\n  {\n    \"NIT\": \"8338817\",\n    \"nombre\": \"Comercial XYZ, S.A.\"\n  },\n  {\n    \"NIT\": \"12345679\",\n    \"nombre\": \"Servicios Integrales del Norte\"\n  },\n  {\n    \"NIT\": \"98765434\",\n    \"nombre\": \"Distribuidora El Sol\"\n  },\n  {\n    \"NIT\": \"5123456\",\n    \"nombre\": \"NIT con verificador incorrecto (debe contarse como inválido)\"\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "3. Procesar autorizaciones (Ejemplos/autorizaciones.json)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"6 aprobadas\", function () { pm.expect(j.resultadoAutorizaciones.cantidadAutorizacionesAprobadas).to.eql(6); });",
+                  "pm.test(\"1 rechazada por NIT emisor inexistente\", function () { pm.expect(j.resultadoAutorizaciones.cantidadAutorizacionesRechazadasPorNitEmisorInexistente).to.eql(1); });",
+                  "pm.test(\"1 rechazada por NIT receptor inexistente\", function () { pm.expect(j.resultadoAutorizaciones.cantidadAutorizacionesRechazadasPorNitReceptorInexistente).to.eql(1); });",
+                  "pm.test(\"6 elementos en detalleAprobaciones\", function () { pm.expect(j.resultadoAutorizaciones.detalleAprobaciones.length).to.eql(6); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"TIEMPO\": \"Guatemala, 15/01/2025 15:25 hrs.\",\n    \"REFERENCIA\": \"A1990\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"8338817\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 112.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 15/01/2025 15:25 hrs.\",\n    \"REFERENCIA\": \"A1991\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"8338817\",\n    \"VALOR\": 200.0,\n    \"IVA\": 24.0,\n    \"TOTAL\": 224.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 15/01/2025 16:40 hrs.\",\n    \"REFERENCIA\": \"A1992\",\n    \"NIT_EMISOR\": \"8338817\",\n    \"NIT_RECEPTOR\": \"7378106\",\n    \"VALOR\": 350.5,\n    \"IVA\": 42.06,\n    \"TOTAL\": 392.56\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 15/01/2025 17:10 hrs.\",\n    \"REFERENCIA\": \"A1993\",\n    \"NIT_EMISOR\": \"12345679\",\n    \"NIT_RECEPTOR\": \"98765434\",\n    \"VALOR\": 1000.0,\n    \"IVA\": 120.0,\n    \"TOTAL\": 1120.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 09:05 hrs.\",\n    \"REFERENCIA\": \"A1994\",\n    \"NIT_EMISOR\": \"98765434\",\n    \"NIT_RECEPTOR\": \"7378106\",\n    \"VALOR\": 75.25,\n    \"IVA\": 9.03,\n    \"TOTAL\": 84.28\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 10:30 hrs.\",\n    \"REFERENCIA\": \"A1995\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"12345679\",\n    \"VALOR\": 500.0,\n    \"IVA\": 60.0,\n    \"TOTAL\": 560.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:00 hrs.\",\n    \"REFERENCIA\": \"A1996\",\n    \"NIT_EMISOR\": \"44556675\",\n    \"NIT_RECEPTOR\": \"7378106\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 112.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:05 hrs.\",\n    \"REFERENCIA\": \"A1997\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"44556675\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 112.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:10 hrs.\",\n    \"REFERENCIA\": \"A1998\",\n    \"NIT_EMISOR\": \"1234568\",\n    \"NIT_RECEPTOR\": \"7378106\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 112.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:15 hrs.\",\n    \"REFERENCIA\": \"A1999\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"1234568\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 112.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:20 hrs.\",\n    \"REFERENCIA\": \"A2000\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"8338817\",\n    \"VALOR\": 100.0,\n    \"IVA\": 10.0,\n    \"TOTAL\": 110.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:25 hrs.\",\n    \"REFERENCIA\": \"A2001\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"8338817\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 120.0\n  },\n  {\n    \"TIEMPO\": \"Guatemala, 16/01/2025 11:30 hrs.\",\n    \"REFERENCIA\": \"A1990\",\n    \"NIT_EMISOR\": \"7378106\",\n    \"NIT_RECEPTOR\": \"8338817\",\n    \"VALOR\": 100.0,\n    \"IVA\": 12.0,\n    \"TOTAL\": 112.0\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "4. ConsultaDatos - emitidas por 7378106",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"3 facturas\", function () { pm.expect(j.totalFacturas).to.eql(3); });",
+                  "pm.test(\"Total Q 896.00\", function () { pm.expect(j.totalFacturado).to.eql(896); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ConsultaDatos?nit=7378106&tipo=emitidas&desde=2025-01-01&hasta=2025-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ConsultaDatos"
+              ],
+              "query": [
+                {
+                  "key": "nit",
+                  "value": "7378106"
+                },
+                {
+                  "key": "tipo",
+                  "value": "emitidas"
+                },
+                {
+                  "key": "desde",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "5. ConsultaDatos - recibidas por 8338817",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"2 facturas\", function () { pm.expect(j.totalFacturas).to.eql(2); });",
+                  "pm.test(\"Total Q 336.00\", function () { pm.expect(j.totalFacturado).to.eql(336); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ConsultaDatos?nit=8338817&tipo=recibidas&desde=2025-01-01&hasta=2025-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ConsultaDatos"
+              ],
+              "query": [
+                {
+                  "key": "nit",
+                  "value": "8338817"
+                },
+                {
+                  "key": "tipo",
+                  "value": "recibidas"
+                },
+                {
+                  "key": "desde",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "6. ResumenIva - 2025-01-15",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"IVA emitido total 198.06\", function () { pm.expect(j.totalEmitido).to.eql(198.06); });",
+                  "pm.test(\"IVA recibido total 198.06\", function () { pm.expect(j.totalRecibido).to.eql(198.06); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ResumenIva?fecha=2025-01-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ResumenIva"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2025-01-15"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "7. ResumenRango - totales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"2 fechas\", function () { pm.expect(j.items.length).to.eql(2); });",
+                  "pm.test(\"Suma 2492.84\", function () { pm.expect(j.suma).to.eql(2492.84); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ResumenRango?desde=2025-01-01&hasta=2025-01-31&modo=total",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ResumenRango"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                },
+                {
+                  "key": "modo",
+                  "value": "total"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "8. ResumenRango - sin IVA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Suma 2225.75\", function () { pm.expect(j.suma).to.eql(2225.75); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ResumenRango?desde=2025-01-01&hasta=2025-01-31&modo=sinIva",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ResumenRango"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                },
+                {
+                  "key": "modo",
+                  "value": "sinIva"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "9. Estadisticas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"2 fechas\", function () { pm.expect(j.length).to.eql(2); });",
+                  "pm.test(\"15/01: 4 recibidas, 4 sin errores\", function () { pm.expect(j[0].totalRecibidas).to.eql(4); pm.expect(j[0].sinErrores).to.eql(4); });",
+                  "pm.test(\"16/01: 9 recibidas, 2 sin errores\", function () { pm.expect(j[1].totalRecibidas).to.eql(9); pm.expect(j[1].sinErrores).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Estadisticas?desde=2025-01-01&hasta=2025-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Estadisticas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "10. Grafica - IVA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"4 NITs y 2 series\", function () { pm.expect(j.etiquetas.length).to.eql(4); pm.expect(j.series.length).to.eql(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Grafica?tipo=iva&fecha=2025-01-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Grafica"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "iva"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2025-01-15"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "11. Grafica - rango",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"2 fechas y 1 serie\", function () { pm.expect(j.etiquetas.length).to.eql(2); pm.expect(j.series.length).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Grafica?tipo=rango&desde=2025-01-01&hasta=2025-01-31&modo=total",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Grafica"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "rango"
+                },
+                {
+                  "key": "desde",
+                  "value": "2025-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                },
+                {
+                  "key": "modo",
+                  "value": "total"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "12. ConsultaDatos con fechas dd/MM/yyyy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Acepta formato dd/MM/yyyy y devuelve 3 facturas\", function () { pm.expect(j.totalFacturas).to.eql(3); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ConsultaDatos?nit=7378106&tipo=emitidas&desde=01/01/2025&hasta=31/01/2025",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ConsultaDatos"
+              ],
+              "query": [
+                {
+                  "key": "nit",
+                  "value": "7378106"
+                },
+                {
+                  "key": "tipo",
+                  "value": "emitidas"
+                },
+                {
+                  "key": "desde",
+                  "value": "01/01/2025"
+                },
+                {
+                  "key": "hasta",
+                  "value": "31/01/2025"
+                }
+              ]
+            },
+            "description": "Verifica que el API acepta las fechas en formato dd/MM/yyyy."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Ejemplos del enunciado",
+      "item": [
+        {
+          "name": "1. Inicializar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Inicializar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Inicializar"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "2. Procesar RTU (ejemplo del enunciado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"2 nuevos\", function () { pm.expect(j.CONTRIBUYENTES_NUEVOS).to.eql(2); });",
+                  "pm.test(\"0 actualizados\", function () { pm.expect(j.CONTRIBUYENTES_ACTUALIZADOS).to.eql(0); });",
+                  "pm.test(\"1 inválido (el NIT 5123456 no cumple el dígito verificador)\", function () { pm.expect(j.NITS_INVALIDOS).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": "El NIT 5123456 del enunciado no pasa el algoritmo de validación (su verificador correcto sería 3).",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n{\"NIT\": \"7378106\",\"nombre\": \"Empresa ABC, S.A.\"},\n{\"NIT\": \"8338817\",\"nombre\": \"Comercial XYZ, S.A.\"},\n{\"NIT\": \"5123456\",\"nombre\": \"Servicios Integrales del Norte\"}\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "3. Procesar autorizaciones (ejemplo del enunciado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"2 aprobadas\", function () { pm.expect(j.resultadoAutorizaciones.cantidadAutorizacionesAprobadas).to.eql(2); });",
+                  "pm.test(\"0 rechazadas\", function () { pm.expect(j.resultadoAutorizaciones.cantidadAutorizacionesRechazadasPorNitEmisorInexistente + j.resultadoAutorizaciones.cantidadAutorizacionesRechazadasPorNitReceptorInexistente).to.eql(0); });",
+                  "pm.test(\"Primera referencia A1990\", function () { pm.expect(j.resultadoAutorizaciones.detalleAprobaciones[0].referencia).to.eql(\"A1990\"); });",
+                  "pm.test(\"Código de 16 dígitos que termina en 00000001\", function () { const c = String(j.resultadoAutorizaciones.detalleAprobaciones[0].codigoAprobacion); pm.expect(c.length).to.eql(16); pm.expect(c.endsWith(\"00000001\")).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n{\"TIEMPO\": \"Guatemala, 15/01/2025 15:25 hrs.\",\n \"REFERENCIA\": \"A1990\",\n \"NIT_EMISOR\": \"7378106\",\n \"NIT_RECEPTOR\": \"8338817\",\n \"VALOR\": 100.00,\n \"IVA\": 12.00,\n \"TOTAL\": 112.00\n},\n{\n \"TIEMPO\": \"Guatemala, 15/01/2025 15:25 hrs.\",\n \"REFERENCIA\": \"A1991\",\n \"NIT_EMISOR\": \"7378106\",\n \"NIT_RECEPTOR\": \"8338817\",\n \"VALOR\": 200.00,\n \"IVA\": 24.00,\n \"TOTAL\": 224.00\n}\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Casos de error",
+      "item": [
+        {
+          "name": "Procesar con texto que no es JSON (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "esto no es json",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Procesar con estructura desconocida (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "[{\"x\": 1}]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Procesar sin cuerpo (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/Procesar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Procesar"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "ConsultaDatos con fecha inválida (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ConsultaDatos?nit=7378106&tipo=emitidas&desde=hola&hasta=2025-01-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ConsultaDatos"
+              ],
+              "query": [
+                {
+                  "key": "nit",
+                  "value": "7378106"
+                },
+                {
+                  "key": "tipo",
+                  "value": "emitidas"
+                },
+                {
+                  "key": "desde",
+                  "value": "hola"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-01-31"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "ResumenIva sin fecha (espera 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código de estado 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ResumenIva",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ResumenIva"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

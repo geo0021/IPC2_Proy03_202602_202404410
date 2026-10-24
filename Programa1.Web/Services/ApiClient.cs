@@ -13,10 +13,11 @@ public class ApiClient
 
     public ApiClient(HttpClient http) => _http = http;
 
-    public async Task<(bool Ok, string Cuerpo)> ProcesarAsync(string json)
+    public async Task<(bool Ok, string Cuerpo, int Descartadas)> ProcesarAsync(string json)
     {
         var resp = await _http.PostAsync("Procesar", new StringContent(json, Encoding.UTF8, "application/json"));
-        return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
+        int desc = resp.Headers.TryGetValues("X-Descartadas-Formato", out var v) && int.TryParse(v.First(), out var n) ? n : 0;
+        return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync(), desc);
     }
 
     public async Task<(bool Ok, string Cuerpo)> InicializarAsync()

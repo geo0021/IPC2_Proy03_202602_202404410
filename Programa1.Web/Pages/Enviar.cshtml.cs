@@ -18,6 +18,7 @@ public class ResultadoEnvio
     public RespuestaRtu? Rtu { get; init; }
     public RespuestaAutorizaciones? Autorizaciones { get; init; }
     public string? MensajeError { get; init; }
+    public int Descartadas { get; init; }
 }
 
 public class EnviarModel : PageModel
@@ -54,8 +55,8 @@ public class EnviarModel : PageModel
         {
             try
             {
-                var (ok, cuerpo) = await _api.ProcesarAsync(a.Texto);
-                Resultados.Add(Construir(a.Nombre, a.Texto, ok, cuerpo));
+                var (ok, cuerpo, desc) = await _api.ProcesarAsync(a.Texto);
+                Resultados.Add(Construir(a.Nombre, a.Texto, ok, cuerpo, desc));
             }
             catch (HttpRequestException ex)
             {
@@ -77,7 +78,7 @@ public class EnviarModel : PageModel
         catch (JsonException) { return false; }
     }
 
-    private static ResultadoEnvio Construir(string nombre, string enviado, bool ok, string cuerpo)
+    private static ResultadoEnvio Construir(string nombre, string enviado, bool ok, string cuerpo, int descartadas)
     {
         RespuestaRtu? rtu = null;
         RespuestaAutorizaciones? aut = null;
@@ -103,6 +104,7 @@ public class EnviarModel : PageModel
         {
             Archivo = nombre,
             Ok = ok,
+            Descartadas = descartadas,
             Contenido = Recortar(enviado),
             RespuestaJson = Formatear(cuerpo),
             Rtu = rtu,
