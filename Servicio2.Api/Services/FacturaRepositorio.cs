@@ -2,7 +2,7 @@ using Servicio2.Api.Models;
 
 namespace Servicio2.Api.Services;
 
-//Facturas recibidas (aprobadas o con errores). Hereda la persistencia de RepositorioJson
+//guarda todas las facturas recibidas (aprobadas o con errores). Hereda la persistencia de RepositorioJson
 public class FacturaRepositorio : RepositorioJson<Factura>
 {
     private readonly List<Factura> _lista = new();
@@ -13,16 +13,19 @@ public class FacturaRepositorio : RepositorioJson<Factura>
         CargarDesdeArchivo();
     }
 
-    public List<Factura> Todas() { lock (Candado) return new List<Factura>(_lista); }
+    //Todas() devuelve una copia de la lista para que quien consulte no pueda alterar la original
+    public List<Factura> Todas() { lock (Candado) return new List<Factura>(_lista); } 
 
+    //se pregunta si ya se recibió esa referencia
     public bool ExisteReferencia(string referencia) { lock (Candado) return _referencias.Contains(referencia); }
 
+    //ContarAprobadasDelDia(dia) cuenta las aprobadas cuya FechaAutorizacion es ese día, sirve para continuar el correlativo
     public int ContarAprobadasDelDia(DateTime dia)
     {
         lock (Candado) return _lista.Count(f => f.Aprobada && f.FechaAutorizacion.Date == dia.Date);
     }
 
-    public void Agregar(Factura f)
+    public void Agregar(Factura f) //agrega a la lista y al HashSet
     {
         lock (Candado) { _lista.Add(f); _referencias.Add(f.Referencia); }
     }

@@ -24,7 +24,7 @@ public class ConsultasController : ControllerBase
         }
     });
 
-    [HttpGet("ConsultaDatos")]
+    [HttpGet("ConsultaDatos")] //el parametro tipo acepta emitidas/recibidas
     public IActionResult ConsultaDatos([FromQuery] string? nit, [FromQuery] string? desde,
                                        [FromQuery] string? hasta, [FromQuery] string tipo = "emitidas")
     {
@@ -54,7 +54,7 @@ public class ConsultasController : ControllerBase
         if (!TryFecha(desde, "desde", out var d, out var errorDesde)) return errorDesde!;
         if (!TryFecha(hasta, "hasta", out var h, out var errorHasta)) return errorHasta!;
         if (d > h) return BadRequest(new { error = "El rango de fechas es inválido: 'desde' es mayor que 'hasta'." });
-        if (!TryModo(modo, out var modoNormalizado)) return ModoInvalido();
+        if (!TryModo(modo, out var modoNormalizado)) return ModoInvalido(); //modo = total o sinIva
         return Ok(_consultas.ResumenRango(d, h, modoNormalizado));
     }
 
@@ -90,7 +90,8 @@ public class ConsultasController : ControllerBase
         return BadRequest(new { error = "El parámetro 'tipo' debe ser 'iva' o 'rango'." });
     }
 
-    // auxiliares
+    // metodos auxiliares
+    //TryFecha usa FechaParser y arma el 400 si falla
     private bool TryFecha(string? texto, string nombre, out DateTime fecha, out IActionResult? error)
     {
         if (FechaParser.TryParse(texto, out fecha)) { error = null; return true; }
@@ -98,6 +99,7 @@ public class ConsultasController : ControllerBase
         return false;
     }
 
+    //TryModo normaliza total/sinIva, tolerando sin_iva o mayúsculas
     private static bool TryModo(string? modo, out string normalizado)
     {
         string m = (modo ?? "").Trim().Replace("_", "").ToLowerInvariant();
@@ -107,6 +109,6 @@ public class ConsultasController : ControllerBase
         return false;
     }
 
-    private IActionResult ModoInvalido() =>
+    private IActionResult ModoInvalido() => //ModoInvalido también valida que desde no sea mayor que hasta
         BadRequest(new { error = "El parámetro 'modo' debe ser 'total' o 'sinIva'." });
 }

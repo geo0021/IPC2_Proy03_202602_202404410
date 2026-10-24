@@ -14,8 +14,8 @@ public static class TipoError
     public const string ReferenciaDuplicada = "REFERENCIA_DUPLICADA";
 }
 
-// Factura (DTE) recibida. Solo se guarda la información útil.
-// encapsulamiento: los errores, el código de aprobación y la fecha de autorización no se pueden modificar desde fuera, solo mediante AgregarError() y Aprobar()
+// Factura recibida. Solo se guarda la información útil
+// encapsulamiento porque los errores, el código de aprobación y la fecha de autorización no se pueden modificar desde fuera, solo mediante AgregarError() y Aprobar()
 public class Factura
 {
     private List<string> _errores = new();

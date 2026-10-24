@@ -11,9 +11,7 @@ public class ProcesarController : ControllerBase
 
     public ProcesarController(ProcesadorService procesador) => _procesador = procesador;
 
-    // POST /Procesar - recibe el JSON (RTU o autorizaciones) sin modificarlo.
-    // Acepta Postman en cualquiera de estas formas: Body raw (JSON o texto), binary (archivo),
-    // o form-data con un archivo (o con un campo de texto que contenga el JSON).
+    // POST /Procesar lo que hace es que recibe el JSON (RTU o autorizaciones) sin modificarlo y acepta Postman en varias formas
     [HttpPost("Procesar")]
     public async Task<IActionResult> Procesar()
     {
@@ -43,7 +41,7 @@ public class ProcesarController : ControllerBase
         }
     }
 
-    /// <summary>POST /Inicializar - devuelve el sistema al estado inicial (sin datos).</summary>
+    //>POST /Inicializar - devuelve el sistema al estado inicial (sin datos)
     [HttpPost("Inicializar")]
     public IActionResult Inicializar()
     {

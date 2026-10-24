@@ -5,10 +5,11 @@ namespace Servicio2.Api.Services;
 //Validación de NIT según el algoritmo del enunciado
 public static class NitValidador
 {
-    // Cuerpo: de 1 a 20 dígitos. Último carácter: dígito verificador (0-9 o K).
+    // Cuerpo: de 1 a 20 dígitos. Último carácter: dígito verificador (0-9 o K)
     private static readonly Regex Formato = new(@"^(\d{1,20})([0-9K])$", RegexOptions.Compiled);
 
-    public static string Normalizar(string? nit) => (nit ?? "").Trim().ToUpperInvariant();
+    //quita espacios y pasa a mayúsculas (para aceptar k minúscula)
+    public static string Normalizar(string? nit) => (nit ?? "").Trim().ToUpperInvariant(); 
 
     public static bool EsValido(string? nit)
     {

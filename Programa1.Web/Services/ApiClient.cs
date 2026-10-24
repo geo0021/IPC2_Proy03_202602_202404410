@@ -5,7 +5,7 @@ using Proyecto3.Comun;
 
 namespace Programa1.Web.Services;
 
-//Único punto de comunicación HTTP del frontend con el Servicio 2
+//Único punto de comunicación HTTP del frontend con el Servicio 2, es el unico punto donde se llama a la API
 public class ApiClient
 {
     private static readonly JsonSerializerOptions Opciones = new(JsonSerializerDefaults.Web);
@@ -26,7 +26,7 @@ public class ApiClient
         return (resp.IsSuccessStatusCode, await resp.Content.ReadAsStringAsync());
     }
 
-    private async Task<T?> GetAsync<T>(string url)
+    private async Task<T?> GetAsync<T>(string url) //hace un GET, lanza HttpRequestException con el detalle si el código no es 2xx, y convierte el JSON a la clase T de Proyecto3.Comun
     {
         var resp = await _http.GetAsync(url);
         if (!resp.IsSuccessStatusCode)
@@ -35,6 +35,8 @@ public class ApiClient
     }
 
     private static string E(string s) => Uri.EscapeDataString(s);
+    
+    //estos metodos de consulta arman la URL con los parámetros escapados
 
     public Task<ConsultaResultado?> ConsultaAsync(string nit, string tipo, string desde, string hasta) =>
         GetAsync<ConsultaResultado>($"ConsultaDatos?nit={E(nit)}&tipo={E(tipo)}&desde={E(desde)}&hasta={E(hasta)}");

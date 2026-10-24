@@ -2,8 +2,8 @@ using Servicio2.Api.Models;
 
 namespace Servicio2.Api.Services.Reglas;
 
-// abstracción: una regla de validación de una factura. No dice CÓMO se valida, solo el contrato
-// Cada regla concreta hereda de aquí y sobrescribe Falla() (polimorfismo)
+// abstracción: una regla de validación de una factura. No dice como se valida, solo el contrato
+//cada regla concreta hereda de aquí y sobrescribe Falla() (polimorfismo)
 public abstract class ReglaValidacion
 {
     public abstract string Codigo { get; }
@@ -17,7 +17,7 @@ public abstract class ReglaValidacion
     }
 }
 
-//Herencia de varios niveles: lógica común de "NIT inválido" para emisor y receptor
+//Herencia de varios niveles pq lógica común de "NIT inválido" para emisor y receptor
 public abstract class ReglaNitInvalido : ReglaValidacion
 {
     protected abstract string ObtenerNit(Factura factura);

@@ -7,7 +7,7 @@ using Servicio2.Api.Services.Reglas;
 
 namespace Servicio2.Api.Services;
 
-//Recibe el JSON, detecta si es RTU o autorizaciones, lo procesa y lo almacena
+//Recibe el JSON, detecta si es RTU o autorizaciones, lo procesa y lo almacena. Decide qué es, lo valida y lo guarda
 public class ProcesadorService
 {
     // Extrae dd/mm/yyyy y hh:mi de textos como "Guatemala, 15/01/2025 15:25 hrs"
@@ -71,7 +71,7 @@ public class ProcesadorService
     {
         lock (_candado)
         {
-            // Se trata a ambos repositorios por su interfaz (abstracción/polimorfismo)
+            // Se trata a ambos repositorios por su interfaz 
             foreach (IRepositorio repo in new IRepositorio[] { _rtu, _facturas })
                 repo.Limpiar();
         }
